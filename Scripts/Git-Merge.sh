@@ -134,15 +134,23 @@ if [ -z "$source_branch" ]; then
 fi
 
 read -r -e -p "Allow unrelated histories? (y/N) [Default: n]: " allow_unrelated
+read -r -e -p "Use '--no-ff' (create a merge commit even if fast-forward is possible)? (y/N) [Default: n]: " no_ff
 
 # Merge.
 echo -e "\nFetching latest branches from Git..."
 git fetch origin
 
+merge_flags=()
+[[ "${no_ff,,}" == "y" ]] && merge_flags+=("--no-ff")
+if [ -n "$(git config --get user.signingkey)" ]; then
+	merge_flags+=("-S")
+	echo "[INFO] GPG key detected. Signing merge commit ('-S')..."
+fi
+
 if [[ "${allow_unrelated,,}" == "y" ]]; then
-	git merge origin/"$source_branch" --allow-unrelated-histories -m "Force merge $source_branch history"
+	git merge "${merge_flags[@]}" origin/"$source_branch" --allow-unrelated-histories -m "Force merge '$source_branch' history"
 else
-	git merge origin/"$source_branch"
+	git merge "${merge_flags[@]}" origin/"$source_branch"
 fi
 
 # Conflicts and Error handling.
