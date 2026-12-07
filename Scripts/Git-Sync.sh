@@ -1,12 +1,12 @@
 #!/bin/bash
-[ -n "$BASH_VERSION" ] && set +H
+[ -n "${BASH_VERSION}" ] && set +H
 cd "$(dirname "$0")" || exit
 
 # Variables.
 VARIABLES_FILE_NAME="Variables.conf"
-VARIABLES_FILE="../Configs/$VARIABLES_FILE_NAME"
+VARIABLES_FILE="../Configs/${VARIABLES_FILE_NAME}"
 COMMANDS_FILE_NAME="Git-Sync_Info.conf"
-COMMANDS_FILE="../Configs/$COMMANDS_FILE_NAME"
+COMMANDS_FILE="../Configs/${COMMANDS_FILE_NAME}"
 
 # Functions.
 prompt_and_create_tag() {
@@ -18,7 +18,7 @@ prompt_and_create_tag() {
 	fi
 
 	read -r -e -p "Enter tag name (e.g., v1.0.0): " tag_name
-	[ -z "$tag_name" ] && return 0
+	[ -z "${tag_name}" ] && return 0
 
 	local use_editor=""
 	read -r -e -p "Add a tag message? (y/N): " add_tag_msg
@@ -36,42 +36,42 @@ prompt_and_create_tag() {
 	fi
 
 	local tag_ok=0
-	if [ -n "$use_editor" ]; then
-		git tag "$tag_type" "$tag_name" && tag_ok=1
+	if [ -n "${use_editor}" ]; then
+		git tag "${tag_type}" "${tag_name}" && tag_ok=1
 	else
-		git tag "$tag_type" "$tag_name" -m "$tag_name" && tag_ok=1
+		git tag "${tag_type}" "${tag_name}" -m "${tag_name}" && tag_ok=1
 	fi
 
-	if [ "$tag_ok" -ne 1 ]; then
+	if [ "${tag_ok}" -ne 1 ]; then
 		echo "[ERROR]: Tag creation failed or was aborted (empty message, existing tag, or GPG error). Nothing was pushed."
 		return 1
 	fi
 
-	git push origin "$tag_name" && echo "[INFO] Tag '$tag_name' pushed successfully." || echo "[ERROR]: Failed to push tag!"
+	git push origin "${tag_name}" && echo "[INFO] Tag '${tag_name}' pushed successfully." || echo "[ERROR]: Failed to push tag!"
 }
 
 # Configs.
-if [ -f "$VARIABLES_FILE" ]; then
+if [ -f "${VARIABLES_FILE}" ]; then
 	while IFS='=' read -r key value; do
-		[[ "$key" =~ ^#.* ]] || [[ -z "$key" ]] && continue
+		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 		clean_value="${value%$'\r'}"
-		export "$key=$clean_value"
-	done < "$VARIABLES_FILE"
+		export "${key}=${clean_value}"
+	done < "${VARIABLES_FILE}"
 else
-	echo "[WARNING]: File not found at '$VARIABLES_FILE'!" && echo -e "Check if there is that file or download it from the repository!\n"
+	echo "[WARNING]: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"
 fi
 
-if [ ! -f "$COMMANDS_FILE" ]; then
-	echo "[ERROR]: File not found at '$COMMANDS_FILE'!" && echo -e "Check if there is that file or follow the instruction in '$COMMANDS_FILE_NAME.example'!\n"
+if [ ! -f "${COMMANDS_FILE}" ]; then
+	echo "[ERROR]: File not found at '${COMMANDS_FILE}'!" && echo -e "Check if there is that file or follow the instruction in '${COMMANDS_FILE_NAME}.example'!\n"
 	read -r -s -p "Press [Enter] to continue..." && exit 1
 fi
 
 # Automatically convert any Windows paths in the config file to Unix paths.
-if grep -qE '[a-zA-Z]:[/\\]' "$COMMANDS_FILE"; then
+if grep -qE '[a-zA-Z]:[/\\]' "${COMMANDS_FILE}"; then
 	temp_conf=$(mktemp)
-	while IFS= read -r line || [[ -n "$line" ]]; do
-		if [[ "$line" =~ ^[[:space:]]*# ]] || [[ -z "$line" ]]; then
-			echo "$line" >> "$temp_conf"
+	while IFS= read -r line || [[ -n "${line}" ]]; do
+		if [[ "${line}" =~ ^[[:space:]]*# ]] || [[ -z "${line}" ]]; then
+			echo "${line}" >> "${temp_conf}"
 			continue
 		fi
 		
@@ -85,18 +85,18 @@ if grep -qE '[a-zA-Z]:[/\\]' "$COMMANDS_FILE"; then
 		clean_path="${path//\"/}"
 		clean_path="${clean_path%$'\r'}"
 		
-		if [[ "$clean_path" =~ ^[a-zA-Z]:[/\\] ]]; then
-			unix_path=$(cygpath -u "$clean_path")
-			echo "$key=$label|$unix_path|$branch" >> "$temp_conf"
+		if [[ "${clean_path}" =~ ^[a-zA-Z]:[/\\] ]]; then
+			unix_path=$(cygpath -u "${clean_path}")
+			echo "${key}=${label}|${unix_path}|${branch}" >> "${temp_conf}"
 		else
-			echo "$line" >> "$temp_conf"
+			echo "${line}" >> "${temp_conf}"
 		fi
-	done < "$COMMANDS_FILE"
-	mv "$temp_conf" "$COMMANDS_FILE"
-	echo -e "[INFO] Converted Windows paths to Unix paths in '$COMMANDS_FILE_NAME'.\n"
+	done < "${COMMANDS_FILE}"
+	mv "${temp_conf}" "${COMMANDS_FILE}"
+	echo -e "[INFO] Converted Windows paths to Unix paths in '${COMMANDS_FILE_NAME}'.\n"
 fi
 
-echo "Git-Sync $Git_Sync_Version" && echo
+echo "Git-Sync ${Git_Sync_Version}" && echo
 
 # Build project map.
 unset project_paths
@@ -107,14 +107,14 @@ declare -A project_branches
 declare -A project_upstreams
 options=()
 
-while IFS='=' read -r key rest || [[ -n "$key" ]]; do
+while IFS='=' read -r key rest || [[ -n "${key}" ]]; do
 	# Skip comments or empty lines, clean and trim whitespace from key.
-	[[ "$key" =~ ^#.* ]] || [[ -z "$key" ]] && continue
-	key=$(echo "$key" | tr -d '[:space:]')
+	[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
+	key=$(echo "${key}" | tr -d '[:space:]')
 	
 	# Check for duplicate keys
-	if [[ -n "${project_paths["$key"]}" ]]; then
-		echo "[WARNING]: Duplicate key '$key' detected in '$COMMANDS_FILE_NAME'. Skipping duplicate."
+	if [[ -n "${project_paths["${key}"]}" ]]; then
+		echo "[WARNING]: Duplicate key '${key}' detected in '${COMMANDS_FILE_NAME}'. Skipping duplicate."
 		continue
 	fi
 	
@@ -128,23 +128,23 @@ while IFS='=' read -r key rest || [[ -n "$key" ]]; do
 	upstream="${upstream%$'\r'}"
 	
 	# Convert any Windows-style path to Unix path.
-	if [[ "$path" =~ ^[a-zA-Z]:[/\\] ]]; then
-		path=$(cygpath -u "$path")
+	if [[ "${path}" =~ ^[a-zA-Z]:[/\\] ]]; then
+		path=$(cygpath -u "${path}")
 	fi
 	
-	echo "[$key] $label"
-	options+=("$key")
-	project_paths["$key"]="$path"
-	project_branches["$key"]="${branch:-main}"
-	project_upstreams["$key"]="$upstream"
-done < "$COMMANDS_FILE"
+	echo "[${key}] ${label}"
+	options+=("${key}")
+	project_paths["${key}"]="${path}"
+	project_branches["${key}"]="${branch:-main}"
+	project_upstreams["${key}"]="${upstream}"
+done < "${COMMANDS_FILE}"
 
 echo
 while true; do
 	read -r -e -p "Enter the choice ($(printf "%s, " "${options[@]}" | sed 's/, $//')): " user_choice
 	if [[ " ${options[*]} " =~ " ${user_choice} " ]]; then
-		target_dir="${project_paths[$user_choice]}"
-		target_branch="${project_branches[$user_choice]}"
+		target_dir="${project_paths[${user_choice}]}"
+		target_branch="${project_branches[${user_choice}]}"
 		break
 	else
 		echo "Invalid choice, please try again."
@@ -153,34 +153,34 @@ done
 
 # Convert Windows path to Unix.
 target_dir="${target_dir//\"/}"
-if [[ "$target_dir" == [a-zA-Z]:\\* ]] || [[ "$target_dir" == [a-zA-Z]:/* ]]; then
-	target_dir=$(cygpath -u "$target_dir")
+if [[ "${target_dir}" == [a-zA-Z]:\\* ]] || [[ "${target_dir}" == [a-zA-Z]:/* ]]; then
+	target_dir=$(cygpath -u "${target_dir}")
 fi
 
-cd "$target_dir" || { echo -e "\nDirectory not found!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
+cd "${target_dir}" || { echo -e "\nDirectory not found!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 
 # Ensure .git suffix is present for links if missing.
 repo_link=$(git remote get-url origin 2>/dev/null || git remote -v | awk '/^origin.*\(fetch\)$/{print $2}')
 
-if [ -z "$repo_link" ]; then
+if [ -z "${repo_link}" ]; then
 	echo "[INFO] No 'origin' remote found for this repository."
 	read -r -e -p "Enter the remote repository URL to set as origin: " repo_link
-	if [ -n "$repo_link" ]; then
-		[ -n "$repo_link" ] && [[ "$repo_link" != *.git ]] && repo_link="${repo_link}.git"
-		git remote add origin "$repo_link" 2>/dev/null || git remote set-url origin "$repo_link"
-		echo "Created and set remote origin: '$repo_link'"
+	if [ -n "${repo_link}" ]; then
+		[ -n "${repo_link}" ] && [[ "${repo_link}" != *.git ]] && repo_link="${repo_link}.git"
+		git remote add origin "${repo_link}" 2>/dev/null || git remote set-url origin "${repo_link}"
+		echo "Created and set remote origin: '${repo_link}'"
 	fi
 else
-	if [[ -n "$repo_link" && "$repo_link" != *.git ]]; then
-		[ -n "$repo_link" ] && [[ "$repo_link" != *.git ]] && repo_link="${repo_link}.git"
-		git remote set-url origin "$repo_link"
-		echo "Updated remote origin: '$repo_link'"
+	if [[ -n "${repo_link}" && "${repo_link}" != *.git ]]; then
+		[ -n "${repo_link}" ] && [[ "${repo_link}" != *.git ]] && repo_link="${repo_link}.git"
+		git remote set-url origin "${repo_link}"
+		echo "Updated remote origin: '${repo_link}'"
 	fi
 fi
 
 # Switch to the target branch.
-echo "Switching to the branch '$target_branch'..."
-git switch "$target_branch" || { echo -e "\n[ERROR]:Failed to switch branch!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
+echo "Switching to the branch '${target_branch}'..."
+git switch "${target_branch}" || { echo -e "\n[ERROR]:Failed to switch branch!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 
 # No changes logic.
 if [ -z "$(git status --porcelain)" ]; then
@@ -190,7 +190,7 @@ if [ -z "$(git status --porcelain)" ]; then
 		echo "Checking for online updates..."
 		git pull --rebase || {
 			echo "[INFO] No tracking branch found. Setting upstream and retrying..."
-			git branch --set-upstream-to="origin/$target_branch" "$target_branch" 2>/dev/null || git push -u origin "$target_branch"
+			git branch --set-upstream-to="origin/${target_branch}" "${target_branch}" 2>/dev/null || git push -u origin "${target_branch}"
 			git pull --rebase || { echo "[ERROR]:Pull failed!"; echo; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 		}
 		
@@ -205,10 +205,10 @@ echo
 # Commit logic.
 while true; do
 	read -r -e -p "Enter the commit message: " commit_message
-	clean_message=$(echo "$commit_message" | sed 's/\x1b\[[A-Z]//g')
+	clean_message=$(echo "${commit_message}" | sed 's/\x1b\[[A-Z]//g')
 	
-	if [ -n "$clean_message" ]; then
-		commit_message="$clean_message"
+	if [ -n "${clean_message}" ]; then
+		commit_message="${clean_message}"
 		break
 	else
 		echo "[ERROR]: Commit message (title) cannot be empty!"
@@ -225,16 +225,16 @@ fi
 # Adding files and commit. Applying executable permissions.
 echo "Adding all local files..."
 git add .
-if [ -n "$Executable" ]; then
+if [ -n "${Executable}" ]; then
 	echo "Applying executable permissions..."
-	for pattern in $Executable; do
-		find . -type f -name "$pattern" | while read -r file; do
-			if git check-ignore -q "$file"; then
+	for pattern in ${Executable}; do
+		find . -type f -name "${pattern}" | while read -r file; do
+			if git check-ignore -q "${file}"; then
 				continue
 			fi
 			
-			chmod +x "$file" 2>/dev/null
-			git update-index --chmod=+x "$file" 2>/dev/null
+			chmod +x "${file}" 2>/dev/null
+			git update-index --chmod=+x "${file}" 2>/dev/null
 		done
 	done
 fi
@@ -247,30 +247,30 @@ if [ -n "$(git config --get user.signingkey)" ]; then
 else
 	echo "[INFO] No GPG key detected. Making standard commit..."
 fi
-git commit "${commit_flags[@]}" -m "$commit_message" -m "$commit_description"
+git commit "${commit_flags[@]}" -m "${commit_message}" -m "${commit_description}"
 
 # Upstream pull logic.
-target_upstream="${project_upstreams[$user_choice]}"
-if [ -n "$target_upstream" ]; then
+target_upstream="${project_upstreams[${user_choice}]}"
+if [ -n "${target_upstream}" ]; then
 	upstream_remote="${target_upstream%%/*}"
 	upstream_branch="${target_upstream#*/}"
 	
-	if ! git remote get-url "$upstream_remote" >/dev/null 2>&1; then
-		echo "[INFO] Remote '$upstream_remote' is defined in config but not configured locally."
-		read -r -e -p "Enter repository URL for '$upstream_remote': " auto_upstream_url
-		if [ -n "$auto_upstream_url" ]; then
-			[[ "$auto_upstream_url" != *.git ]] && auto_upstream_url="${auto_upstream_url}.git"
-			git remote add "$upstream_remote" "$auto_upstream_url"
+	if ! git remote get-url "${upstream_remote}" >/dev/null 2>&1; then
+		echo "[INFO] Remote '${upstream_remote}' is defined in config but not configured locally."
+		read -r -e -p "Enter repository URL for '${upstream_remote}': " auto_upstream_url
+		if [ -n "${auto_upstream_url}" ]; then
+			[[ "${auto_upstream_url}" != *.git ]] && auto_upstream_url="${auto_upstream_url}.git"
+			git remote add "${upstream_remote}" "${auto_upstream_url}"
 		fi
 	fi
 
-	if git remote get-url "$upstream_remote" >/dev/null 2>&1; then
-		read -r -e -p "Pull latest changes from $target_upstream? (y/N): " pull_upstream
+	if git remote get-url "${upstream_remote}" >/dev/null 2>&1; then
+		read -r -e -p "Pull latest changes from ${target_upstream}? (y/N): " pull_upstream
 		if [[ "${pull_upstream,,}" == "y" ]]; then
-			echo "Fetching from $upstream_remote..."
-			git fetch "$upstream_remote"
-			echo "Merging changes from $target_upstream..."
-			if ! git merge "$target_upstream"; then
+			echo "Fetching from ${upstream_remote}..."
+			git fetch "${upstream_remote}"
+			echo "Merging changes from ${target_upstream}..."
+			if ! git merge "${target_upstream}"; then
 				echo -e "\n[ERROR]: Merge conflicts detected from upstream! Please resolve them, finish the commit, and re-run the script.\n"
 				read -r -s -p "Press [Enter] to continue..." && exit 1
 			fi
@@ -282,13 +282,13 @@ fi
 echo "Pulling any changes from Origin..."
 git pull --rebase || {
 	echo "[INFO] No tracking branch found. Setting upstream and retrying..."
-	git branch --set-upstream-to="origin/$target_branch" "$target_branch" 2>/dev/null || git push -u origin "$target_branch"
+	git branch --set-upstream-to="origin/${target_branch}" "${target_branch}" 2>/dev/null || git push -u origin "${target_branch}"
 	git pull --rebase || { echo -e "\n[ERROR]: Pull failed!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 }
 
 # Push logic.
 echo "Pushing the changes..."
-git push origin "$target_branch" || { echo -e "\n[ERROR]: Push failed!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
+git push origin "${target_branch}" || { echo -e "\n[ERROR]: Push failed!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 
 prompt_and_create_tag
 

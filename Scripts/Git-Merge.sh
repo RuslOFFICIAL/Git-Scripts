@@ -1,10 +1,10 @@
 #!/bin/bash
-[ -n "$BASH_VERSION" ] && set +H
+[ -n "${BASH_VERSION}" ] && set +H
 cd "$(dirname "$0")" || exit
 
 # Variables.
 VARIABLES_FILE_NAME="Variables.conf"
-VARIABLES_FILE="../Configs/$VARIABLES_FILE_NAME"
+VARIABLES_FILE="../Configs/${VARIABLES_FILE_NAME}"
 
 # Functions.
 prompt_and_create_tag() {
@@ -16,7 +16,7 @@ prompt_and_create_tag() {
 	fi
 
 	read -r -e -p "Enter tag name (e.g., v1.0.0): " tag_name
-	[ -z "$tag_name" ] && return 0
+	[ -z "${tag_name}" ] && return 0
 
 	local use_editor=""
 	read -r -e -p "Add a tag message? (y/N): " add_tag_msg
@@ -34,43 +34,43 @@ prompt_and_create_tag() {
 	fi
 
 	local tag_ok=0
-	if [ -n "$use_editor" ]; then
-		git tag "$tag_type" "$tag_name" && tag_ok=1
+	if [ -n "${use_editor}" ]; then
+		git tag "${tag_type}" "${tag_name}" && tag_ok=1
 	else
-		git tag "$tag_type" "$tag_name" -m "$tag_name" && tag_ok=1
+		git tag "${tag_type}" "${tag_name}" -m "${tag_name}" && tag_ok=1
 	fi
 
-	if [ "$tag_ok" -ne 1 ]; then
+	if [ "${tag_ok}" -ne 1 ]; then
 		echo "[ERROR]: Tag creation failed or was aborted (empty message, existing tag, or GPG error). Nothing was pushed."
 		return 1
 	fi
 
-	git push origin "$tag_name" && echo "[INFO] Tag '$tag_name' pushed successfully." || echo "[ERROR]: Failed to push tag!"
+	git push origin "${tag_name}" && echo "[INFO] Tag '${tag_name}' pushed successfully." || echo "[ERROR]: Failed to push tag!"
 }
 
 # Configs.
-if [ -f "$VARIABLES_FILE" ]; then
+if [ -f "${VARIABLES_FILE}" ]; then
 	while IFS='=' read -r key value; do
-		[[ "$key" =~ ^#.* ]] || [[ -z "$key" ]] && continue
+		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 		clean_value="${value%$'\r'}"
-		export "$key=$clean_value"
-	done < "$VARIABLES_FILE"
+		export "${key}=${clean_value}"
+	done < "${VARIABLES_FILE}"
 else
-	echo "[WARNING]: File not found at '$VARIABLES_FILE'!" && echo -e "Check if there is that file or download it from the repository!\n"
+	echo "[WARNING]: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"
 fi
 
-echo -e "Git-Merge $Git_Merge_Version\n"
+echo -e "Git-Merge ${Git_Merge_Version}\n"
 
 # User insert directory path.
 read -r -e -p "Enter the path of the Git repository folder: " dir_path
 dir_path="${dir_path//\"/}"
 
 # Convert Windows path to Unix.
-if [[ "$dir_path" == [a-zA-Z]:\\* ]] || [[ "$dir_path" == [a-zA-Z]:/* ]]; then
-	dir_path=$(cygpath -u "$dir_path")
+if [[ "${dir_path}" == [a-zA-Z]:\\* ]] || [[ "${dir_path}" == [a-zA-Z]:/* ]]; then
+	dir_path=$(cygpath -u "${dir_path}")
 fi
 
-cd "$dir_path" || { echo -e "\nDirectory not found!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
+cd "${dir_path}" || { echo -e "\nDirectory not found!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 
 # Check if it is Git folder.
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -81,19 +81,19 @@ fi
 # Ensure .git suffix is present for links if missing.
 repo_link=$(git remote get-url origin 2>/dev/null || git remote -v | awk '/^origin.*\(fetch\)$/{print $2}')
 
-if [ -z "$repo_link" ]; then
+if [ -z "${repo_link}" ]; then
 	echo "[INFO] No 'origin' remote found for this repository."
 	read -r -e -p "Enter the remote repository URL to set as origin: " repo_link
-	if [ -n "$repo_link" ]; then
-		[ -n "$repo_link" ] && [[ "$repo_link" != *.git ]] && repo_link="${repo_link}.git"
-		git remote add origin "$repo_link" 2>/dev/null || git remote set-url origin "$repo_link"
-		echo "Created and set remote origin: '$repo_link'"
+	if [ -n "${repo_link}" ]; then
+		[ -n "${repo_link}" ] && [[ "${repo_link}" != *.git ]] && repo_link="${repo_link}.git"
+		git remote add origin "${repo_link}" 2>/dev/null || git remote set-url origin "${repo_link}"
+		echo "Created and set remote origin: '${repo_link}'"
 	fi
 else
-	if [[ -n "$repo_link" && "$repo_link" != *.git ]]; then
-		[ -n "$repo_link" ] && [[ "$repo_link" != *.git ]] && repo_link="${repo_link}.git"
-		git remote set-url origin "$repo_link"
-		echo "Updated remote origin: '$repo_link'"
+	if [[ -n "${repo_link}" && "${repo_link}" != *.git ]]; then
+		[ -n "${repo_link}" ] && [[ "${repo_link}" != *.git ]] && repo_link="${repo_link}.git"
+		git remote set-url origin "${repo_link}"
+		echo "Updated remote origin: '${repo_link}'"
 	fi
 fi
 
@@ -112,9 +112,9 @@ git branch -a
 
 # Switch branch.
 read -r -e -p $'\nEnter a branch to switch to (or press [ENTER] to stay on current): ' switch_branch
-if [ -n "$switch_branch" ]; then
+if [ -n "${switch_branch}" ]; then
 	echo -e "\nSwitching branch..."
-	if ! git checkout "$switch_branch"; then
+	if ! git checkout "${switch_branch}"; then
 		echo -e "\n[ERROR]: Git checkout failed. Script stopped to prevent breaking things.\n"
 		read -r -s -p "Press [Enter] to continue..." && exit 1
 	fi
@@ -124,11 +124,11 @@ echo "======================================="
 
 # Current branch info.
 current_branch=$(git branch --show-current)
-echo "Current branch: [ $current_branch ]"
+echo "Current branch: [ ${current_branch} ]"
 
 # Merge branch selection.
 read -r -e -p $'\nEnter the branch to merge FROM: ' source_branch
-if [ -z "$source_branch" ]; then
+if [ -z "${source_branch}" ]; then
 	echo -e "\n[ERROR]: A source branch must be specifed.\n"
 	read -r -s -p "Press [Enter] to continue..." && exit 1
 fi
@@ -148,9 +148,9 @@ if [ -n "$(git config --get user.signingkey)" ]; then
 fi
 
 if [[ "${allow_unrelated,,}" == "y" ]]; then
-	git merge "${merge_flags[@]}" origin/"$source_branch" --allow-unrelated-histories -m "Force merge '$source_branch' history"
+	git merge "${merge_flags[@]}" origin/"${source_branch}" --allow-unrelated-histories -m "Force merge '${source_branch}' history"
 else
-	git merge "${merge_flags[@]}" origin/"$source_branch"
+	git merge "${merge_flags[@]}" origin/"${source_branch}"
 fi
 
 # Conflicts and Error handling.
@@ -163,7 +163,7 @@ else
 	read -r -e -p "Should the merged changes be commited? (Y/n) [Default: y]: " commit_now
 	if [[ ! "${commit_now,,}" == "n" ]]; then
 		read -r -e -p "Enter commit message: " commit_msg
-		commit_msg="${commit_msg:-Merge $source_branch into $current_branch}"
+		commit_msg="${commit_msg:-Merge ${source_branch} into ${current_branch}}"
 		
 		commit_description=""
 		read -r -e -p "Add a commit description? (y/N): " add_commit_desc
@@ -173,16 +173,16 @@ else
 		fi
 		
 		git add .
-		if [ -n "$Executable" ]; then
+		if [ -n "${Executable}" ]; then
 			echo "Applying executable permissions..."
-			for pattern in $Executable; do
-				find . -type f -name "$pattern" | while read -r file; do
-					if git check-ignore -q "$file"; then
+			for pattern in ${Executable}; do
+				find . -type f -name "${pattern}" | while read -r file; do
+					if git check-ignore -q "${file}"; then
 						continue
 					fi
 					
-					chmod +x "$file" 2>/dev/null
-					git update-index --chmod=+x "$file" 2>/dev/null
+					chmod +x "${file}" 2>/dev/null
+					git update-index --chmod=+x "${file}" 2>/dev/null
 				done
 			done
 		fi
@@ -195,7 +195,7 @@ else
 		else
 			echo "[INFO] No GPG key detected. Making standard commit..."
 		fi
-		git commit "${commit_flags[@]}" -m "$commit_message" -m "$commit_description"
+		git commit "${commit_flags[@]}" -m "${commit_msg}" -m "${commit_description}"
 	fi
 	
 	read -r -e -p "Should the merged changes be pushed to Git right now? (Y/n) [Default: y]: " push_now

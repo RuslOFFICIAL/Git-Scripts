@@ -1,23 +1,23 @@
 #!/bin/bash
-[ -n "$BASH_VERSION" ] && set +H
+[ -n "${BASH_VERSION}" ] && set +H
 cd "$(dirname "$0")" || exit
 
 # Variables.
 VARIABLES_FILE_NAME="Variables.conf"
-VARIABLES_FILE="../Configs/$VARIABLES_FILE_NAME"
+VARIABLES_FILE="../Configs/${VARIABLES_FILE_NAME}"
 
 # Configs.
-if [ -f "$VARIABLES_FILE" ]; then
+if [ -f "${VARIABLES_FILE}" ]; then
 	while IFS='=' read -r key value; do
-		[[ "$key" =~ ^#.* ]] || [[ -z "$key" ]] && continue
+		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 		clean_value="${value%$'\r'}"
-		export "$key=$clean_value"
-	done < "$VARIABLES_FILE"
+		export "${key}=${clean_value}"
+	done < "${VARIABLES_FILE}"
 else
-	echo "[WARNING]: File not found at '$VARIABLES_FILE'!" && echo -e "Check if there is that file or download it from the repository!\n"
+	echo "[WARNING]: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"
 fi
 
-echo -e "Git-Statistic $Git_Statistic_Version\n"
+echo -e "Git-Statistic ${Git_Statistic_Version}\n"
 
 # Variables.
 git_name=$(git config user.name)
@@ -30,32 +30,32 @@ read -r -e -p "Enter the directory path: " target_dir
 
 # Convert Windows path to Unix.
 target_dir="${target_dir//\"/}"
-target_dir=$(cygpath -u "$target_dir")
+target_dir=$(cygpath -u "${target_dir}")
 
-if [[ "$target_dir" == [a-zA-Z]:\\* ]] || [[ "$target_dir" == [a-zA-Z]:/* ]]; then
-	target_dir=$(cygpath -u "$target_dir")
+if [[ "${target_dir}" == [a-zA-Z]:\\* ]] || [[ "${target_dir}" == [a-zA-Z]:/* ]]; then
+	target_dir=$(cygpath -u "${target_dir}")
 fi
 
-echo -e "Checking path: '$target_dir'...\n"
-if [ ! -d "$target_dir" ]; then
+echo -e "Checking path: '${target_dir}'...\n"
+if [ ! -d "${target_dir}" ]; then
 	echo -e "Directory not found!\n"
 	read -r -s -p "Press [Enter] to continue..." && exit 1
 fi
-cd "$target_dir" || exit
+cd "${target_dir}" || exit
 
 # Function to process repository.
 process_repo() {
 	pushd "$1" > /dev/null || return
 	echo "Stats for $2"
 	
-	commits=$(git rev-list --count --author="$git_name" HEAD)
+	commits=$(git rev-list --count --author="${git_name}" HEAD)
 	
 	# Calculate stats
-	stats=$(git log --author="$git_name" --numstat --pretty=format: | awk '{add+=$1; del+=$2} END {print add+0, del+0}')
-	add=$(echo "$stats" | cut -d' ' -f1)
-	del=$(echo "$stats" | cut -d' ' -f2)
+	stats=$(git log --author="${git_name}" --numstat --pretty=format: | awk '{add+=$1; del+=$2} END {print add+0, del+0}')
+	add=$(echo "${stats}" | cut -d' ' -f1)
+	del=$(echo "${stats}" | cut -d' ' -f2)
 	
-	echo "Commits: $commits | Added: $add | Removed: $del" && echo
+	echo "Commits: ${commits} | Added: ${add} | Removed: ${del}" && echo
 	
 	total_added=$((total_added + add))
 	total_removed=$((total_removed + del))
@@ -69,19 +69,19 @@ found_any=false
 # Check target dir itself.
 if [ -d ".git" ]; then
 	found_any=true
-	process_repo "." "$target_dir"
+	process_repo "." "${target_dir}"
 fi
 
 # Check subdirectories.
 for d in */; do
 	d=${d%/}
-	if [ -d "$d/.git" ]; then
+	if [ -d "${d}/.git" ]; then
 		found_any=true
-		process_repo "$d" "$d"
+		process_repo "${d}" "${d}"
 	fi
 done
 
-if [ "$found_any" = false ]; then
+if [ "${found_any}" = false ]; then
 	echo -e "No git repositories found.\n"
 	read -r -s -p "Press [Enter] to continue..." && exit 1
 fi
@@ -90,12 +90,12 @@ fi
 # Separator.
 printf "\033[1A\r"
 cols=$(tput cols)
-printf '%*s\n' "$cols" '' | tr ' ' '-'
+printf '%*s\n' "${cols}" '' | tr ' ' '-'
 
 # Total.
-echo "Grand Total Commits: $total_commits"
-echo "Grand Total Added: $total_added"
-echo "Grand Total Removed: $total_removed"
+echo "Grand Total Commits: ${total_commits}"
+echo "Grand Total Added: ${total_added}"
+echo "Grand Total Removed: ${total_removed}"
 
 echo -e "\nDone!"
 read -r -s -p "Press [Enter] to continue..." && exit 0

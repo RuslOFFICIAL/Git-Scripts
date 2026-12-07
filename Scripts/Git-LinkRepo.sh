@@ -1,12 +1,12 @@
 #!/bin/bash
-[ -n "$BASH_VERSION" ] && set +H
+[ -n "${BASH_VERSION}" ] && set +H
 cd "$(dirname "$0")" || exit
 
 # Variables.
 VARIABLES_FILE_NAME="Variables.conf"
-VARIABLES_FILE="../Configs/$VARIABLES_FILE_NAME"
+VARIABLES_FILE="../Configs/${VARIABLES_FILE_NAME}"
 COMMANDS_FILE_NAME="Git-Sync_Info.conf"
-COMMANDS_FILE="../Configs/$COMMANDS_FILE_NAME"
+COMMANDS_FILE="../Configs/${COMMANDS_FILE_NAME}"
 
 # Functions.
 prompt_and_create_tag() {
@@ -18,7 +18,7 @@ prompt_and_create_tag() {
 	fi
 
 	read -r -e -p "Enter tag name (e.g., v1.0.0): " tag_name
-	[ -z "$tag_name" ] && return 0
+	[ -z "${tag_name}" ] && return 0
 
 	local use_editor=""
 	read -r -e -p "Add a tag message? (y/N): " add_tag_msg
@@ -36,32 +36,32 @@ prompt_and_create_tag() {
 	fi
 
 	local tag_ok=0
-	if [ -n "$use_editor" ]; then
-		git tag "$tag_type" "$tag_name" && tag_ok=1
+	if [ -n "${use_editor}" ]; then
+		git tag "${tag_type}" "${tag_name}" && tag_ok=1
 	else
-		git tag "$tag_type" "$tag_name" -m "$tag_name" && tag_ok=1
+		git tag "${tag_type}" "${tag_name}" -m "${tag_name}" && tag_ok=1
 	fi
 
-	if [ "$tag_ok" -ne 1 ]; then
+	if [ "${tag_ok}" -ne 1 ]; then
 		echo "[ERROR]: Tag creation failed or was aborted (empty message, existing tag, or GPG error). Nothing was pushed."
 		return 1
 	fi
 
-	git push origin "$tag_name" && echo "[INFO] Tag '$tag_name' pushed successfully." || echo "[ERROR]: Failed to push tag!"
+	git push origin "${tag_name}" && echo "[INFO] Tag '${tag_name}' pushed successfully." || echo "[ERROR]: Failed to push tag!"
 }
 
 # Configs.
-if [ -f "$VARIABLES_FILE" ]; then
+if [ -f "${VARIABLES_FILE}" ]; then
 	while IFS='=' read -r key value; do
-		[[ "$key" =~ ^#.* ]] || [[ -z "$key" ]] && continue
+		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 		clean_value="${value%$'\r'}"
-		export "$key=$clean_value"
-	done < "$VARIABLES_FILE"
+		export "${key}=${clean_value}"
+	done < "${VARIABLES_FILE}"
 else
-	echo "[WARNING]: File not found at '$VARIABLES_FILE'!" && echo -e "Check if there is that file or download it from the repository!\n"
+	echo "[WARNING]: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"
 fi
 
-echo -e "Git-Link-Repo $Git_LinkRepo_Version\n"
+echo -e "Git-Link-Repo ${Git_LinkRepo_Version}\n"
 
 # User input.
 read -r -e -p "Enter the local repository directory: " repo_dir
@@ -76,7 +76,7 @@ fi
 
 while true; do
 	read -r -e -p "Enter the Git repository link: " repo_link
-	if [ -z "$repo_link" ]; then
+	if [ -z "${repo_link}" ]; then
 		echo -e "[WARNING]: Git repositoy link cannot be empty. Please try again.\n"
 		continue
 	else
@@ -87,17 +87,17 @@ read -r -e -p "Enter the target branch [Default: main]: " target_branch
 echo
 
 # Clean escape sequences.
-commit_message=$(echo "$commit_message" | sed 's/\x1b\[[A-Z]//g')
-commit_description=$(echo "$commit_description" | sed 's/\x1b\[[A-Z]//g')
+commit_message=$(echo "${commit_message}" | sed 's/\x1b\[[A-Z]//g')
+commit_description=$(echo "${commit_description}" | sed 's/\x1b\[[A-Z]//g')
 
 # Ensure .git suffix is present for links if missing.
-[ -n "$repo_link" ] && [[ "$repo_link" != *.git ]] && repo_link="${repo_link}.git"
+[ -n "${repo_link}" ] && [[ "${repo_link}" != *.git ]] && repo_link="${repo_link}.git"
 
 # Set defaults.
-if [ -z "$commit_message" ]; then
+if [ -z "${commit_message}" ]; then
 	commit_message="Initial commit."
 fi
-if [ -z "$target_branch" ]; then
+if [ -z "${target_branch}" ]; then
 	target_branch="main"
 fi
 
@@ -106,18 +106,18 @@ repo_dir="${repo_dir//\"/}"
 repo_link="${repo_link//\"/}"
 
 # Convert Windows path to Unix path.
-if [[ "$repo_dir" == [a-zA-Z]:\\* ]] || [[ "$repo_dir" == [a-zA-Z]:/* ]]; then
-	repo_dir=$(cygpath -u "$repo_dir")
+if [[ "${repo_dir}" == [a-zA-Z]:\\* ]] || [[ "${repo_dir}" == [a-zA-Z]:/* ]]; then
+	repo_dir=$(cygpath -u "${repo_dir}")
 fi
 
 # Navigate to directory.
-cd "$repo_dir" || { echo -e "\nDirectory not found!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
+cd "${repo_dir}" || { echo -e "\nDirectory not found!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 
 # Confirmation.
 while true; do
-	echo -e "Repository Directory: '$repo_dir'\nRepository Link: '$repo_link'\nBranch: '$target_branch'\nCommit Message: '$commit_message;'\nCommit Description: '$commit_description'\n"
+	echo -e "Repository Directory: '${repo_dir}'\nRepository Link: '${repo_link}'\nBranch: '${target_branch}'\nCommit Message: '${commit_message};'\nCommit Description: '${commit_description}'\n"
 	read -r -e -p "Run this script? (Y/N) " confirmation
-	case "$confirmation" in
+	case "${confirmation}" in
 		[Yy]* ) echo; break ;;
 		[Nn]* ) echo -e "\nOperation cancelled by user.\n"; read -r -s -p "Press [Enter] to continue..."; exit 0 ;;
 		* ) echo -e "Please answer Y or n.\n" ;;
@@ -129,16 +129,16 @@ echo "Initializing the local Git folder..."
 git init
 echo "Adding all local files..."
 git add .
-if [ -n "$Executable" ]; then
+if [ -n "${Executable}" ]; then
 	echo "Applying executable permissions..."
-	for pattern in $Executable; do
-		find . -type f -name "$pattern" | while read -r file; do
-			if git check-ignore -q "$file"; then
+	for pattern in ${Executable}; do
+		find . -type f -name "${pattern}" | while read -r file; do
+			if git check-ignore -q "${file}"; then
 				continue
 			fi
 			
-			chmod +x "$file" 2>/dev/null
-			git update-index --chmod=+x "$file" 2>/dev/null
+			chmod +x "${file}" 2>/dev/null
+			git update-index --chmod=+x "${file}" 2>/dev/null
 		done
 	done
 fi
@@ -151,41 +151,41 @@ if [ -n "$(git config --get user.signingkey)" ]; then
 else
 	echo "[INFO] No GPG key detected. Making standard commit..."
 fi
-git commit "${commit_flags[@]}" -m "$commit_message" -m "$commit_description"
+git commit "${commit_flags[@]}" -m "${commit_message}" -m "${commit_description}"
 
-echo "Renaming the default branch to '$target_branch'..."
-git branch -M "$target_branch"
+echo "Renaming the default branch to '${target_branch}'..."
+git branch -M "${target_branch}"
 echo "Linking the local files to the Git repository..."
-git remote add origin "$repo_link"
+git remote add origin "${repo_link}"
 echo "Pushing it to Git..."
-git push -u origin "$target_branch"
+git push -u origin "${target_branch}"
 
 # Optional Upstream configuration for.
 read -r -e -p "Add an upstream repository link for this project? (y/N): " add_upstream
 if [[ "${add_upstream,,}" == "y" ]]; then
 	read -r -e -p "Enter the upstream repository link: " upstream_link
-	if [ -n "$upstream_link" ]; then
-		[[ "$upstream_link" != *.git ]] && upstream_link="${upstream_link}.git"
-		git remote add upstream "$upstream_link"
-		echo "[INFO] Upstream remote added successfully: '$upstream_link'"
+	if [ -n "${upstream_link}" ]; then
+		[[ "${upstream_link}" != *.git ]] && upstream_link="${upstream_link}.git"
+		git remote add upstream "${upstream_link}"
+		echo "[INFO] Upstream remote added successfully: '${upstream_link}'"
 	fi
 fi
 
 prompt_and_create_tag
 
-# Option to add to "$COMMANDS_FILE_NAME".
+# Option to add to "${COMMANDS_FILE_NAME}".
 echo
-read -r -e -p "Add this repository to '$COMMANDS_FILE_NAME'? (y/N): " add_to_conf
+read -r -e -p "Add this repository to '${COMMANDS_FILE_NAME}'? (y/N): " add_to_conf
 if [[ "${add_to_conf,,}" == "y" ]]; then
 	cd "$(dirname "$0")" || exit
-	if [ ! -f "$COMMANDS_FILE" ]; then
-		touch "$COMMANDS_FILE"
+	if [ ! -f "${COMMANDS_FILE}" ]; then
+		touch "${COMMANDS_FILE}"
 	fi
 	
 	# Prompt for project label.
 	while true; do
 		read -r -e -p "Enter a short label/name for this project: " proj_label
-		if [ -z "$proj_label" ]; then
+		if [ -z "${proj_label}" ]; then
 			echo -e "[WARNING]: Project label cannot be empty. Please try again.\n"
 		else
 			break
@@ -195,14 +195,14 @@ if [[ "${add_to_conf,,}" == "y" ]]; then
 	# Prompt for project number.
 	while true; do
 		read -r -e -p "Enter a number ID for this project in the config: " proj_num
-		if [ -z "$proj_num" ]; then
+		if [ -z "${proj_num}" ]; then
 			echo -e "[WARNING]: Project number cannot be empty. Please try again.\n"
 			continue
 		fi
 		
 		# Check if number already exists in the file.
-		if grep -qE "^[[:space:]]*$proj_num=" "$COMMANDS_FILE"; then
-			echo -e "[WARNING]: Number '$proj_num' is already taken in '$COMMANDS_FILE_NAME'. Please choose another one.\n"
+		if grep -qE "^[[:space:]]*${proj_num}=" "${COMMANDS_FILE}"; then
+			echo -e "[WARNING]: Number '${proj_num}' is already taken in '${COMMANDS_FILE_NAME}'. Please choose another one.\n"
 		else
 			break
 		fi
@@ -212,11 +212,11 @@ if [[ "${add_to_conf,,}" == "y" ]]; then
 	read -r -e -p "Enter optional upstream path (e.g., upstream/main) [Leave blank if none]: " proj_upstream
 	
 	# Append config line.
-	printf "\n%s=%s|%s|%s|%s\n" "$proj_num" "$proj_label" "$repo_dir" "$target_branch" "$proj_upstream" >> "$COMMANDS_FILE"
-	sed -i '/^[[:space:]]*$/d' "$COMMANDS_FILE"
-	sed -i 's/\r$//' "$COMMANDS_FILE"
+	printf "\n%s=%s|%s|%s|%s\n" "${proj_num}" "${proj_label}" "${repo_dir}" "${target_branch}" "${proj_upstream}" >> "${COMMANDS_FILE}"
+	sed -i '/^[[:space:]]*$/d' "${COMMANDS_FILE}"
+	sed -i 's/\r$//' "${COMMANDS_FILE}"
 	
-	echo -e "\nSuccessfully added to '$COMMANDS_FILE_NAME'!"
+	echo -e "\nSuccessfully added to '${COMMANDS_FILE_NAME}'!"
 else
 	echo -e "\nOperation cancelled by user."
 fi
