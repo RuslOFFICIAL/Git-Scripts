@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Git-Scripts are listed here, newest first.
+All notable changes to **Git-Scripts** are listed here, newest first.
 
 Each version's date is the date of its last commit.
 
