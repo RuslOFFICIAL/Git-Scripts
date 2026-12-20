@@ -1,6 +1,6 @@
 #!/bin/bash
 [ -n "${BASH_VERSION}" ] && set +H
-cd "$(dirname "$0")" || exit
+cd "$(dirname "${0}")" || exit
 
 # Variables.
 VARIABLES_FILE_NAME="Variables.conf"
@@ -177,7 +177,7 @@ prompt_and_create_tag
 echo
 read -r -e -p "Add this repository to '${COMMANDS_FILE_NAME}'? (y/N): " add_to_conf
 if [[ "${add_to_conf,,}" == "y" ]]; then
-	cd "$(dirname "$0")" || exit
+	cd "$(dirname "${0}")" || exit
 	if [ ! -f "${COMMANDS_FILE}" ]; then
 		touch "${COMMANDS_FILE}"
 	fi

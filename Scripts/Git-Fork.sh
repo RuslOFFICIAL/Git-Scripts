@@ -1,6 +1,6 @@
 #!/bin/bash
 [ -n "${BASH_VERSION}" ] && set +H
-cd "$(dirname "$0")" || exit
+cd "$(dirname "${0}")" || exit
 
 # Variables.
 VARIABLES_FILE_NAME="Variables.conf"
