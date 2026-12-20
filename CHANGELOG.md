@@ -7,7 +7,7 @@ Each version's date is the date of its last commit.
 ## [Unreleased]
 
 ### Added
-- `CHANGELOG.md`, `SECURITY.md` and `.gitattributes`.
+- `CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTORS.md`, `.gitattributes`.
 - `--no-ff` option in `Git-Merge.sh`.
 - `{}` to `$` variables across scripts to prevent possible bugs.
 
