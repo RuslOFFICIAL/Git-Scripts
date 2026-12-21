@@ -4,6 +4,8 @@ All notable changes to **Git-Scripts** are listed here, newest first.
 
 Each version's date is the date of its last commit.
 
+## [Unreleased]
+
 ## [12.2.0] - 2026-12-21
 
 ### Added
