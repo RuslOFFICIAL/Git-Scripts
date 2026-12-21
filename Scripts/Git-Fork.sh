@@ -50,7 +50,7 @@ prompt_and_create_tag() {
 
 # Configs.
 if [ -f "${VARIABLES_FILE}" ]; then
-	while IFS='=' read -r key value; do
+	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
 		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 		clean_value="${value%$'\r'}"
 		export "${key}=${clean_value}"
@@ -65,7 +65,7 @@ echo -e "Git-Fork ${Git_Fork_Version}\n"
 read -r -e -p "Enter the local directory for the fork directory: " repo_dir
 read -r -e -p "Enter original Git repository link: " repo_link
 read -r -e -p "Enter the Git repository link: " fork_link
-read -r -e -p "Enter the target branch [Default: repo-fork]: " target_branch
+read -r -e -p "Enter the target branch [Default: main]: " target_branch
 echo
 
 # Choose mode.
@@ -73,6 +73,11 @@ echo "Choose repository type:"
 echo "1) Separate repository (Fresh Git history, Unlinked from original)"
 echo "2) Fork structure (Preserves history, Links original as upstream)"
 read -r -e -p "Enter choice (1, 2) [Default: 2]: " repo_type
+echo
+
+read -r -e -p "Enter the commit message [Default: Initial commit.]: " commit_message
+commit_message="${commit_message:-Initial commit.}"
+commit_description=""
 echo
 
 # Ensure .git suffix is present for links if missing.
@@ -113,7 +118,7 @@ repo_folder="${repo_folder%.git}"
 cd "${repo_dir}" || { echo -e "\nDirectory not found!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 
 # Initialize and fork.
-cd "${repo_dir}"
+git clone "${repo_link}" || { echo -e "\nClone failed!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 echo "Cloning Git repository..."
 git clone "${repo_link}"
 cd "${repo_folder}" || { echo -e "\nFailed to enter directory '${repo_folder}'!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
@@ -129,15 +134,13 @@ if [ "${repo_type}" = "1" ]; then
 	git add .
 	if [ -n "${Executable}" ]; then
 		echo "Applying executable permissions..."
-		for pattern in ${Executable}; do
-			find . -type f -name "${pattern}" | while read -r file; do
-				if git check-ignore -q "${file}"; then
-					continue
-				fi
-				
+		read -r -a exec_patterns <<< "${Executable}"
+		for pattern in "${exec_patterns[@]}"; do
+			while IFS= read -r -d '' file; do
+				git check-ignore -q "${file}" && continue
 				chmod +x "${file}" 2>/dev/null
 				git update-index --chmod=+x "${file}" 2>/dev/null
-			done
+			done < <(find . -path ./.git -prune -o -type f -name "${pattern}" -print0)
 		done
 	fi
 	

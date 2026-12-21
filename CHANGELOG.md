@@ -14,6 +14,9 @@ Each version's date is the date of its last commit.
 ### Changed
 - `#!/bin/bash` to `#!/usr/bin/env bash` in `.sh` scripts.
 
+### Fixed
+- Bugs.
+
 ## [12.1.0] - 2026-11-22
 
 ### Added

@@ -3,7 +3,7 @@
 #GitEmail=Email
 #
 #KeyIs=[0\1\2]
-#GitGPGKeyId=SomeGPGKeyLongID
+#GitGPGKeyID=SomeGPGKeyLongID
 #
 #SSHMode=[0/1/2]
 #SSHKeysPaths=KeysPaths

@@ -10,7 +10,7 @@ COMMANDS_FILE="../Configs/${COMMANDS_FILE_NAME}"
 
 # Configs.
 if [ -f "${VARIABLES_FILE}" ]; then
-	while IFS='=' read -r key value; do
+	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
 		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 		clean_value="${value%$'\r'}"
 		export "${key}=${clean_value}"
@@ -60,7 +60,7 @@ while true; do
 	while true; do
 		read -r -e -p "Enter the choice ($(printf "%s, " "${options[@]}" | sed 's/, $//')): " user_choice
 		
-		if [[ " ${options[*]} " =~ " ${user_choice} " ]]; then
+		if [[ -n "${user_choice}" && -n "${script_map["${user_choice}"]+x}" ]]; then
 			selected_script="${script_map[${user_choice}]}"
 			break
 		else

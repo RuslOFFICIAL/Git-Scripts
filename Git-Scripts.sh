@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-[ -n "${BASH_VERSION}" ] && set +H
+if [ "${BASH_VERSINFO[0]}" -lt 4 ]; then echo "Bash 4+ required (e.g. 'brew install bash')."; read -r -s -p "Press [Enter] to continue..."; exit 1; fi
 cd "$(dirname "${0}")" || exit
 
 # Define the file path.
@@ -18,7 +18,7 @@ if [ -f "${FILE_PATH}" ]; then
 	else
 		echo "File not blocked."
 	fi
-	echo && "${FILE_PATH}"
+	echo && bash "${FILE_PATH}"
 else
 	echo "File not found: '${FILE_PATH}'"
 	read -r -s -p "Press [Enter] to continue..." && exit 1

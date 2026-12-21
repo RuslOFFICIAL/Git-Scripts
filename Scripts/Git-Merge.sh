@@ -50,7 +50,7 @@ prompt_and_create_tag() {
 
 # Configs.
 if [ -f "${VARIABLES_FILE}" ]; then
-	while IFS='=' read -r key value; do
+	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
 		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 		clean_value="${value%$'\r'}"
 		export "${key}=${clean_value}"
@@ -150,7 +150,7 @@ fi
 if [[ "${allow_unrelated,,}" == "y" ]]; then
 	git merge "${merge_flags[@]}" origin/"${source_branch}" --allow-unrelated-histories -m "Force merge '${source_branch}' history"
 else
-	git merge "${merge_flags[@]}" origin/"${source_branch}"
+	git merge "${merge_flags[@]}" --no-edit origin/"${source_branch}"
 fi
 
 # Conflicts and Error handling.
@@ -160,7 +160,8 @@ if [ $? -ne 0 ]; then
 else
 	echo -e "\nMerge completed successfully!"
 	
-	read -r -e -p "Should the merged changes be commited? (Y/n) [Default: y]: " commit_now
+	commit_now="n"
+	[ -n "$(git status --porcelain)" ] && read -r -e -p "Uncommitted changes found. Commit them now? (Y/n) [Default: y]: " commit_now
 	if [[ ! "${commit_now,,}" == "n" ]]; then
 		read -r -e -p "Enter commit message: " commit_msg
 		commit_msg="${commit_msg:-Merge ${source_branch} into ${current_branch}}"
@@ -169,21 +170,19 @@ else
 		read -r -e -p "Add a commit description? (y/N): " add_commit_desc
 		if [[ "${add_commit_desc,,}" == "y" ]]; then
 			echo "Enter the commit description (Optional) (Press [ENTER] then [Ctrl+D] on a new line when finished):"
-			commit_description=$(cat | sed 's/"/\\"/g')
+			commit_description=$(cat)
 		fi
 		
 		git add .
 		if [ -n "${Executable}" ]; then
 			echo "Applying executable permissions..."
-			for pattern in ${Executable}; do
-				find . -type f -name "${pattern}" | while read -r file; do
-					if git check-ignore -q "${file}"; then
-						continue
-					fi
-					
+			read -r -a exec_patterns <<< "${Executable}"
+			for pattern in "${exec_patterns[@]}"; do
+				while IFS= read -r -d '' file; do
+					git check-ignore -q "${file}" && continue
 					chmod +x "${file}" 2>/dev/null
 					git update-index --chmod=+x "${file}" 2>/dev/null
-				done
+				done < <(find . -path ./.git -prune -o -type f -name "${pattern}" -print0)
 			done
 		fi
 		
@@ -201,7 +200,7 @@ else
 	read -r -e -p "Should the merged changes be pushed to Git right now? (Y/n) [Default: y]: " push_now
 	if [[ ! "${push_now,,}" == "n" ]]; then
 		echo "Pushing to Git..."
-		git push
+		git push -u origin "${current_branch}"
 		prompt_and_create_tag
 	else
 		echo "Operation cancelled by user."

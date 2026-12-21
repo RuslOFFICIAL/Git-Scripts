@@ -3,6 +3,7 @@
 cd "$(dirname "${0}")" || exit
 
 # Variables.
+SCRIPT_DIR="$(pwd)"
 VARIABLES_FILE_NAME="Variables.conf"
 VARIABLES_FILE="../Configs/${VARIABLES_FILE_NAME}"
 COMMANDS_FILE_NAME="Git-Sync_Info.conf"
@@ -52,7 +53,7 @@ prompt_and_create_tag() {
 
 # Configs.
 if [ -f "${VARIABLES_FILE}" ]; then
-	while IFS='=' read -r key value; do
+	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
 		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 		clean_value="${value%$'\r'}"
 		export "${key}=${clean_value}"
@@ -71,7 +72,7 @@ commit_description=""
 read -r -e -p "Add a commit description? (y/N): " add_commit_desc
 if [[ "${add_commit_desc,,}" == "y" ]]; then
 	echo "Enter commit description (Optional) (Press [ENTER] then [Ctrl+D] on a new line when finished):"
-	commit_description=$(cat | sed 's/"/\\"/g')
+	commit_description=$(cat)
 fi
 
 while true; do
@@ -115,7 +116,7 @@ cd "${repo_dir}" || { echo -e "\nDirectory not found!\n"; read -r -s -p "Press [
 
 # Confirmation.
 while true; do
-	echo -e "Repository Directory: '${repo_dir}'\nRepository Link: '${repo_link}'\nBranch: '${target_branch}'\nCommit Message: '${commit_message};'\nCommit Description: '${commit_description}'\n"
+	echo -e "Repository Directory: '${repo_dir}'\nRepository Link: '${repo_link}'\nBranch: '${target_branch}'\nCommit Message: '${commit_message}'\nCommit Description: '${commit_description}'\n"
 	read -r -e -p "Run this script? (Y/N) " confirmation
 	case "${confirmation}" in
 		[Yy]* ) echo; break ;;
@@ -131,15 +132,13 @@ echo "Adding all local files..."
 git add .
 if [ -n "${Executable}" ]; then
 	echo "Applying executable permissions..."
-	for pattern in ${Executable}; do
-		find . -type f -name "${pattern}" | while read -r file; do
-			if git check-ignore -q "${file}"; then
-				continue
-			fi
-			
+	read -r -a exec_patterns <<< "${Executable}"
+	for pattern in "${exec_patterns[@]}"; do
+		while IFS= read -r -d '' file; do
+			git check-ignore -q "${file}" && continue
 			chmod +x "${file}" 2>/dev/null
 			git update-index --chmod=+x "${file}" 2>/dev/null
-		done
+		done < <(find . -path ./.git -prune -o -type f -name "${pattern}" -print0)
 	done
 fi
 
@@ -177,7 +176,7 @@ prompt_and_create_tag
 echo
 read -r -e -p "Add this repository to '${COMMANDS_FILE_NAME}'? (y/N): " add_to_conf
 if [[ "${add_to_conf,,}" == "y" ]]; then
-	cd "$(dirname "${0}")" || exit
+	cd "${SCRIPT_DIR}" || exit
 	if [ ! -f "${COMMANDS_FILE}" ]; then
 		touch "${COMMANDS_FILE}"
 	fi

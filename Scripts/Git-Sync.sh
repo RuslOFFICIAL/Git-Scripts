@@ -9,6 +9,21 @@ COMMANDS_FILE_NAME="Git-Sync_Info.conf"
 COMMANDS_FILE="../Configs/${COMMANDS_FILE_NAME}"
 
 # Functions.
+pull_origin() {
+	local flag="--rebase"
+	[ "${upstream_merged:-0}" = 1 ] && flag="--rebase=merges"
+	if ! git rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
+		echo "[INFO] No tracking branch found. Setting upstream..."
+		git fetch origin
+		if git ls-remote --exit-code --heads origin "${target_branch}" >/dev/null 2>&1; then
+			git branch --set-upstream-to="origin/${target_branch}" "${target_branch}" || return 1
+		else
+			git push -u origin "${target_branch}" || return 1
+		fi
+	fi
+	git pull "${flag}"
+}
+
 prompt_and_create_tag() {
 	echo
 	read -r -e -p "Create a Git tag? (y/N): " create_tag
@@ -52,7 +67,7 @@ prompt_and_create_tag() {
 
 # Configs.
 if [ -f "${VARIABLES_FILE}" ]; then
-	while IFS='=' read -r key value; do
+	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
 		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 		clean_value="${value%$'\r'}"
 		export "${key}=${clean_value}"
@@ -142,7 +157,7 @@ done < "${COMMANDS_FILE}"
 echo
 while true; do
 	read -r -e -p "Enter the choice ($(printf "%s, " "${options[@]}" | sed 's/, $//')): " user_choice
-	if [[ " ${options[*]} " =~ " ${user_choice} " ]]; then
+	if [[ -n "${user_choice}" && -n "${project_paths["${user_choice}"]+x}" ]]; then
 		target_dir="${project_paths[${user_choice}]}"
 		target_branch="${project_branches[${user_choice}]}"
 		break
@@ -188,11 +203,7 @@ if [ -z "$(git status --porcelain)" ]; then
 	read -r -e -p "Try to force a commit? (y/N): " force_commit
 	if [[ ! "${force_commit,,}" == "y" ]]; then
 		echo "Checking for online updates..."
-		git pull --rebase || {
-			echo "[INFO] No tracking branch found. Setting upstream and retrying..."
-			git branch --set-upstream-to="origin/${target_branch}" "${target_branch}" 2>/dev/null || git push -u origin "${target_branch}"
-			git pull --rebase || { echo "[ERROR]:Pull failed!"; echo; read -r -s -p "Press [Enter] to continue..."; exit 1; }
-		}
+		pull_origin || { echo "[ERROR]: Pull failed!"; echo; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 		
 		prompt_and_create_tag
 		
@@ -219,7 +230,7 @@ commit_description=""
 read -r -e -p "Add a commit description? (y/N): " add_commit_desc
 if [[ "${add_commit_desc,,}" == "y" ]]; then
 	echo "Enter the commit description (Optional) (Press [ENTER] then [Ctrl+D] on a new line when finished):"
-	commit_description=$(cat | sed 's/"/\\"/g')
+	commit_description=$(cat)
 fi
 
 # Adding files and commit. Applying executable permissions.
@@ -227,19 +238,18 @@ echo "Adding all local files..."
 git add .
 if [ -n "${Executable}" ]; then
 	echo "Applying executable permissions..."
-	for pattern in ${Executable}; do
-		find . -type f -name "${pattern}" | while read -r file; do
-			if git check-ignore -q "${file}"; then
-				continue
-			fi
-			
+	read -r -a exec_patterns <<< "${Executable}"
+	for pattern in "${exec_patterns[@]}"; do
+		while IFS= read -r -d '' file; do
+			git check-ignore -q "${file}" && continue
 			chmod +x "${file}" 2>/dev/null
 			git update-index --chmod=+x "${file}" 2>/dev/null
-		done
+		done < <(find . -path ./.git -prune -o -type f -name "${pattern}" -print0)
 	done
 fi
 
 commit_flags=()
+[ -z "$(git status --porcelain)" ] && commit_flags+=("--allow-empty")
 if [ -n "$(git config --get user.signingkey)" ]; then
 	commit_flags+=("-s" "-S")
 	echo "[INFO] It may ask now for the keyphrase of a GPG key if there is one."
@@ -267,10 +277,11 @@ if [ -n "${target_upstream}" ]; then
 	if git remote get-url "${upstream_remote}" >/dev/null 2>&1; then
 		read -r -e -p "Pull latest changes from ${target_upstream}? (y/N): " pull_upstream
 		if [[ "${pull_upstream,,}" == "y" ]]; then
+			upstream_merged=1
 			echo "Fetching from ${upstream_remote}..."
 			git fetch "${upstream_remote}"
 			echo "Merging changes from ${target_upstream}..."
-			if ! git merge "${target_upstream}"; then
+			if ! git merge --no-edit "${target_upstream}"; then
 				echo -e "\n[ERROR]: Merge conflicts detected from upstream! Please resolve them, finish the commit, and re-run the script.\n"
 				read -r -s -p "Press [Enter] to continue..." && exit 1
 			fi
@@ -280,11 +291,7 @@ fi
 
 # Pull logic from Origin.
 echo "Pulling any changes from Origin..."
-git pull --rebase || {
-	echo "[INFO] No tracking branch found. Setting upstream and retrying..."
-	git branch --set-upstream-to="origin/${target_branch}" "${target_branch}" 2>/dev/null || git push -u origin "${target_branch}"
-	git pull --rebase || { echo -e "\n[ERROR]: Pull failed!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
-}
+pull_origin || { echo -e "\n[ERROR]: Pull failed or needs conflict resolution!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 
 # Push logic.
 echo "Pushing the changes..."

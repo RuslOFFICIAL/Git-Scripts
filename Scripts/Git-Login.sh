@@ -29,7 +29,7 @@ expand_path() {
 
 # Configs.
 if [ -f "${VARIABLES_FILE}" ]; then
-	while IFS='=' read -r key value; do
+	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
 		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 		clean_value="${value%$'\r'}"
 		export "${key}=${clean_value}"
@@ -56,7 +56,7 @@ while true; do
 done
 
 # Import Login details.
-while IFS='=' read -r key value; do
+while IFS='=' read -r key value || [[ -n "${key}" ]]; do
 	[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 	val="${value%$'\r'}"
 	export "${key}=${val}"
@@ -75,12 +75,21 @@ echo "Success!"
 
 # GPG configuration.
 if [ "${KeyIs}" == "1" ]; then
-	echo -n "Setting GPG signing key... "
-	git config --global user.signingkey "${GitGPGKeyID}" && git config --global commit.gpgsign true && gpg_status="${GitGPGKeyID}"
-	echo "Success!"
+	if [ -z "${GitGPGKeyID}" ]; then
+		echo "[WARNING]: GitGPGKeyID is empty. GPG signing skipped."
+		gpg_status="Skipped (no key ID)"
+	else
+		echo -n "Setting GPG signing key... "
+		if git config --global user.signingkey "${GitGPGKeyID}" && git config --global commit.gpgsign true; then
+			echo "Success!"; gpg_status="${GitGPGKeyID}"
+		else
+			echo "Failed!"; gpg_status="Failed"
+		fi
+	fi
 elif [ "${KeyIs}" == "2" ]; then
-	echo -n "Disabling GPG signing key... "
-	git config --global --unset user.signingkey 2>/dev/null && git config --global commit.gpgsign false && gpg_status="Disabled"
+	echo -n "Disabling GPG signing... "
+	git config --global --unset user.signingkey 2>/dev/null
+	git config --global commit.gpgsign false && gpg_status="Disabled"
 	echo "Success!"
 else
 	gpg_status="Skipped" && echo "GPG signing skipped."
@@ -191,6 +200,7 @@ if [ "${#ready_ssh_keys[@]}" -gt 0 ] && is_enabled "${SSHAddToAgent:-1}"; then
 fi
 
 # CLI.
+trap ':' INT
 echo -e "\nPress 'Ctrl+C' to skip an active login prompt."
 
 # GitHub.
@@ -241,6 +251,7 @@ else
 	echo "Skipping Bitbucket login (LoginBitbucket=${LoginBitbucket})."
 	bitbucket_status="Skipped"
 fi
+trap - INT
 
 # End.
 echo -e "\nGit global configuration updated successfully!"

@@ -11,7 +11,7 @@ BASHRC="${HOME}/.bashrc"
 
 # Configs.
 if [ -f "${VARIABLES_FILE}" ]; then
-	while IFS='=' read -r key value; do
+	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
 		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 		clean_value="${value%$'\r'}"
 		export "${key}=${clean_value}"
@@ -64,7 +64,7 @@ while IFS= read -r raw_line || [[ -n "${raw_line}" ]]; do
 			in_function=1
 			current_block="${line}"
 			
-			if [[ "${line}" =~ \} ]]; then
+			if [[ "${line}" =~ \}[[:space:]]*$ ]]; then
 				in_function=0
 			fi
 		fi
@@ -100,7 +100,7 @@ while IFS= read -r raw_line || [[ -n "${raw_line}" ]]; do
 		elif [[ "${match_count}" -eq 1 ]]; then
 			# Extract existing function block from '.bashrc' for comparison.
 			existing_block=$(awk -v fn="${func_name}" '
-				($0 ~ "^[[:space:]]*" fn "[[:space:]]*\\(\\)[[:space:]]*\\{") {p=1; print; next}
+				($0 ~ "^[[:space:]]*" fn "[[:space:]]*\\(\\)[[:space:]]*\\{") {print; if ($0 !~ /\}[[:space:]]*$/) p=1; next}
 				p {print}
 				p && /^[[:space:]]*\}/ {p=0}
 			' "${BASHRC}")
@@ -113,7 +113,7 @@ while IFS= read -r raw_line || [[ -n "${raw_line}" ]]; do
 				
 				# Remove old function block and append the updated one.
 				awk -v fn="${func_name}" '
-					$0 ~ "^[[:space:]]*" fn "[[:space:]]*\\(\\)[[:space:]]*\\{" {skip=1; next}
+					$0 ~ "^[[:space:]]*" fn "[[:space:]]*\\(\\)[[:space:]]*\\{" { if ($0 !~ /\}[[:space:]]*$/) skip=1; next }
 					skip && /^[[:space:]]*\}/ {skip=0; next}
 					!skip
 				' "${BASHRC}" > "${BASHRC}.tmp"

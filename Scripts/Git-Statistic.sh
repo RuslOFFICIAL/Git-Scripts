@@ -8,7 +8,7 @@ VARIABLES_FILE="../Configs/${VARIABLES_FILE_NAME}"
 
 # Configs.
 if [ -f "${VARIABLES_FILE}" ]; then
-	while IFS='=' read -r key value; do
+	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
 		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 		clean_value="${value%$'\r'}"
 		export "${key}=${clean_value}"
@@ -48,7 +48,7 @@ process_repo() {
 	pushd "$1" > /dev/null || return
 	echo "Stats for $2"
 	
-	commits=$(git rev-list --count --author="${git_name}" HEAD)
+	commits=$(git rev-list --count --author="${git_name}" HEAD 2>/dev/null); commits="${commits:-0}"
 	
 	# Calculate stats
 	stats=$(git log --author="${git_name}" --numstat --pretty=format: | awk '{add+=$1; del+=$2} END {print add+0, del+0}')
