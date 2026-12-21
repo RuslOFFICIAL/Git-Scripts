@@ -222,4 +222,4 @@ fi
 
 # End.
 echo -e "\nDone!"
-read -r -s -p "Press [Enter] to continue..." && exit 0
+read -r -s -p "Press [Enter] to continue..."; exit 0

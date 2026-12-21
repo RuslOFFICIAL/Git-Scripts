@@ -21,5 +21,5 @@ if [ -f "${FILE_PATH}" ]; then
 	echo && bash "${FILE_PATH}"
 else
 	echo "File not found: '${FILE_PATH}'"
-	read -r -s -p "Press [Enter] to continue..." && exit 1
+	read -r -s -p "Press [Enter] to continue..."; exit 1
 fi

@@ -22,7 +22,7 @@ fi
 
 if [ ! -f "${COMMANDS_FILE}" ]; then
 	echo "[ERROR]: File not found at '${COMMANDS_FILE}'!" && echo -e "Check if there is that file or follow the instruction in '${COMMANDS_FILE_NAME}.example'!\n"
-	read -r -s -p "Press [Enter] to continue..." && exit 1
+	read -r -s -p "Press [Enter] to continue..."; exit 1
 fi
 
 echo -e "Git-Bashrc ${Git_Bashrc_Version}\n"
@@ -42,7 +42,7 @@ if [ ! -f "${BASHRC}" ]; then
 	echo "'.bashrc' not found. Creating a new one..."
 	cat "${COMMANDS_FILE}" > "${BASHRC}"
 	echo "All aliases successfully initialized in a new '.bashrc' file." && echo -e "\nDone!"
-	read -r -s -p "Press [Enter] to continue..." && exit 0
+	read -r -s -p "Press [Enter] to continue..."; exit 0
 fi
 
 echo -e "Checking and updating aliases in .bashrc...\n"
@@ -162,4 +162,4 @@ echo "Success!"
 
 # End.
 echo -e "\nDone!"
-read -r -s -p "Press [Enter] to continue..." && exit 0
+read -r -s -p "Press [Enter] to continue..."; exit 0

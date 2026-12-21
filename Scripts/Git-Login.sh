@@ -40,7 +40,7 @@ fi
 
 if [ ! -f "${COMMANDS_FILE}" ]; then
 	echo "[ERROR]: File not found at '${COMMANDS_FILE}'!" && echo -e "Check if there is that file or follow the instruction in '${COMMANDS_FILE_NAME}.example'!\n"
-	read -r -s -p "Press [Enter] to continue..." && exit 1
+	read -r -s -p "Press [Enter] to continue..."; exit 1
 fi
 
 echo -e "Git-Login ${Git_Login_Version}\n"
@@ -263,4 +263,4 @@ echo "GitHub login:		${github_status}"
 echo "GitLab login:		${gitlab_status}"
 echo "Bitbucket login:		${bitbucket_status}"
 
-read -r -s -p "Press [Enter] to continue..." && exit 0
+read -r -s -p "Press [Enter] to continue..."; exit 0

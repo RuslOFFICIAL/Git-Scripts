@@ -31,8 +31,9 @@ Open an issue describing the problem you want to solve, your proposed solution, 
 
 1. Fork the repository and clone your fork:
 ```bash
-	git clone https://github.com/RuslOFFICIAL/Git-Scripts.git
+	git clone https://github.com/<your_username>/Git-Scripts.git
 	cd Git-Scripts
+	git remote add upstream https://github.com/RuslOFFICIAL/Git-Scripts.git
 ```
 2. Create a branch:
 ```bash

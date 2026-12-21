@@ -78,7 +78,7 @@ fi
 
 if [ ! -f "${COMMANDS_FILE}" ]; then
 	echo "[ERROR]: File not found at '${COMMANDS_FILE}'!" && echo -e "Check if there is that file or follow the instruction in '${COMMANDS_FILE_NAME}.example'!\n"
-	read -r -s -p "Press [Enter] to continue..." && exit 1
+	read -r -s -p "Press [Enter] to continue..."; exit 1
 fi
 
 # Automatically convert any Windows paths in the config file to Unix paths.
@@ -208,7 +208,7 @@ if [ -z "$(git status --porcelain)" ]; then
 		prompt_and_create_tag
 		
 		echo -e "\nDone!"
-		read -r -s -p "Press [Enter] to continue..." && exit 0
+		read -r -s -p "Press [Enter] to continue..."; exit 0
 	fi
 fi
 echo
@@ -283,7 +283,7 @@ if [ -n "${target_upstream}" ]; then
 			echo "Merging changes from ${target_upstream}..."
 			if ! git merge --no-edit "${target_upstream}"; then
 				echo -e "\n[ERROR]: Merge conflicts detected from upstream! Please resolve them, finish the commit, and re-run the script.\n"
-				read -r -s -p "Press [Enter] to continue..." && exit 1
+				read -r -s -p "Press [Enter] to continue..."; exit 1
 			fi
 		fi
 	fi
@@ -300,4 +300,4 @@ git push origin "${target_branch}" || { echo -e "\n[ERROR]: Push failed!\n"; rea
 prompt_and_create_tag
 
 echo -e "\nDone!"
-read -r -s -p "Press [Enter] to continue..." && exit 0
+read -r -s -p "Press [Enter] to continue..."; exit 0
