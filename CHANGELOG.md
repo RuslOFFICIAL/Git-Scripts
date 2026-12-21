@@ -11,6 +11,9 @@ Each version's date is the date of its last commit.
 - `--no-ff` option in `Git-Merge.sh`.
 - `{}` to `$` variables across scripts to prevent possible bugs.
 
+### Changed
+- `#!/bin/bash` to `#!/usr/bin/env bash` in `.sh` scripts.
+
 ## [12.1.0] - 2026-11-22
 
 ### Added
