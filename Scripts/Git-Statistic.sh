@@ -30,7 +30,6 @@ read -r -e -p "Enter the directory path: " target_dir
 
 # Convert Windows path to Unix.
 target_dir="${target_dir//\"/}"
-target_dir=$(cygpath -u "${target_dir}")
 
 if [[ "${target_dir}" == [a-zA-Z]:\\* ]] || [[ "${target_dir}" == [a-zA-Z]:/* ]]; then
 	target_dir=$(cygpath -u "${target_dir}")

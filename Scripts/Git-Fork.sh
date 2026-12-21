@@ -118,9 +118,8 @@ repo_folder="${repo_folder%.git}"
 cd "${repo_dir}" || { echo -e "\nDirectory not found!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 
 # Initialize and fork.
-git clone "${repo_link}" || { echo -e "\nClone failed!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 echo "Cloning Git repository..."
-git clone "${repo_link}"
+git clone "${repo_link}" || { echo -e "\nClone failed!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 cd "${repo_folder}" || { echo -e "\nFailed to enter directory '${repo_folder}'!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 
 # Conditional logic based on choice.

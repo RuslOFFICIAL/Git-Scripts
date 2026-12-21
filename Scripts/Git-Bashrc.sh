@@ -137,7 +137,7 @@ while IFS= read -r raw_line || [[ -n "${raw_line}" ]]; do
 	alias_name=$(echo "${line}" | cut -d'=' -f1)
 	alias_check="${alias_name}="
 	
-	if grep -q "${alias_check}" "${BASHRC}"; then
+	if grep -q "^${alias_check}" "${BASHRC}"; then
 		if ! grep -Fxq "${line}" "${BASHRC}"; then
 			echo -n "Updating \"${alias_check}\"..."
 			grep -v "^${alias_check}" "${BASHRC}" > "${BASHRC}.tmp"
