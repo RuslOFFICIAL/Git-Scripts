@@ -59,7 +59,7 @@ else
 	echo "[WARNING]: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"
 fi
 
-echo -e "Git-Merge ${Git_Merge_Version}\n"
+echo -e "Git-Merge v${Git_Merge_Version}\n"
 
 # User insert directory path.
 read -r -e -p "Enter the path of the Git repository folder: " dir_path

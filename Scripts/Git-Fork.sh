@@ -59,7 +59,7 @@ else
 	echo "[WARNING]: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"
 fi
 
-echo -e "Git-Fork ${Git_Fork_Version}\n"
+echo -e "Git-Fork v${Git_Fork_Version}\n"
 
 # User input.
 read -r -e -p "Enter the local directory for the fork directory: " repo_dir

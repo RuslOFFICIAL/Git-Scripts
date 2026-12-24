@@ -111,7 +111,7 @@ if grep -qE '[a-zA-Z]:[/\\]' "${COMMANDS_FILE}"; then
 	echo -e "[INFO] Converted Windows paths to Unix paths in '${COMMANDS_FILE_NAME}'.\n"
 fi
 
-echo "Git-Sync ${Git_Sync_Version}" && echo
+echo "Git-Sync v${Git_Sync_Version}" && echo
 
 # Build project map.
 unset project_paths

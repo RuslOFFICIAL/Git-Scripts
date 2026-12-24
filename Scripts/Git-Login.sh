@@ -43,7 +43,7 @@ if [ ! -f "${COMMANDS_FILE}" ]; then
 	read -r -s -p "Press [Enter] to continue..."; exit 1
 fi
 
-echo -e "Git-Login ${Git_Login_Version}\n"
+echo -e "Git-Login v${Git_Login_Version}\n"
 
 # Confirmation.
 while true; do

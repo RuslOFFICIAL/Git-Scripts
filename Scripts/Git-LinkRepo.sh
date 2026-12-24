@@ -62,7 +62,7 @@ else
 	echo "[WARNING]: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"
 fi
 
-echo -e "Git-Link-Repo ${Git_LinkRepo_Version}\n"
+echo -e "Git-Link-Repo v${Git_LinkRepo_Version}\n"
 
 # User input.
 read -r -e -p "Enter the local repository directory: " repo_dir

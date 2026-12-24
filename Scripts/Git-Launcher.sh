@@ -25,7 +25,7 @@ if [ ! -f "${COMMANDS_FILE}" ]; then
 fi
 
 while true; do
-	echo -e "Git-Launcher ${Git_Launcher_Version}\n"
+	echo -e "Git-Launcher v${Git_Launcher_Version}\n"
 	
 	# Display options and build selection array.
 	unset script_map

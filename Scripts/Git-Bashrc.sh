@@ -25,7 +25,7 @@ if [ ! -f "${COMMANDS_FILE}" ]; then
 	read -r -s -p "Press [Enter] to continue..."; exit 1
 fi
 
-echo -e "Git-Bashrc ${Git_Bashrc_Version}\n"
+echo -e "Git-Bashrc v${Git_Bashrc_Version}\n"
 
 # Confirmation.
 while true; do
