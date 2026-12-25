@@ -11,6 +11,7 @@ Each version's date is the date of its last commit.
 
 ### Changed
 - Rewrote `README.md`.
+- `[]` names in `.md` files.
 
 ## [12.2.0] - 2026-12-21
 

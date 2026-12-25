@@ -71,15 +71,16 @@ cp Configs/Git-Sync_Info.conf.example Configs/Git-Sync_Info.conf
 When switching to a new version, copy your own `.conf` files from the old `Configs` directory into the new one.
 
 In version numbers, a change in the first two numbers means an actual change, and a change in the third means a small one.
-See the [CHANGELOG.md](CHANGELOG.md) for details.
+
+See the [changelog](CHANGELOG.md) for details.
 
 ## Contributing and security
 
-- [CONTRIBUTING.md](CONTRIBUTING.md)
-- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-- [SECURITY.md](SECURITY.md)
-- [CONTRIBUTORS.md](CONTRIBUTORS.md)
+- [Contributing guide](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md)
+- [List of contributors](CONTRIBUTORS.md)
 
 ## License
 
-See [LICENSE.md](LICENSE.md).
+See the [license](LICENSE.md). By contributing, you agree that your contributions will be licensed under the project's [license](LICENSE.md).
