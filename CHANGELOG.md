@@ -12,6 +12,7 @@ Each version's date is the date of its last commit.
 - `v` before version.
 
 ### Changed
+- Now releases will be pushed as a tag, not GitHub release.
 - Rewrote `README.md`.
 - `[]` names in `.md` files.
 
