@@ -8,6 +8,12 @@ Each version's date is the date of its last commit.
 
 ## [Unreleased]
 
+## [12.2.2] - 2026-12-27
+
+### Fixed
+- Tag creation now stops if the current commit isn't on any branch on `origin`, preventing tags that show GitHub's "does not belong to any branch" warning.
+- Tag creation now stops with an error if `origin` can't be reached.
+
 ## [12.2.1] - 2026-12-26
 
 ### Added

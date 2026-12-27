@@ -32,6 +32,12 @@ prompt_and_create_tag() {
 		return 0
 	fi
 
+	git fetch -q --prune origin || { echo "[ERROR]: Could not reach origin."; return 1; }
+	if [ -z "$(git branch -r --list 'origin/*' --contains HEAD)" ]; then
+		echo "[ERROR]: This commit isn't on any branch on origin. Push your branch first."
+		return 1
+	fi
+
 	read -r -e -p "Enter tag name (e.g., v1.0.0): " tag_name
 	[ -z "${tag_name}" ] && return 0
 
