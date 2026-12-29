@@ -8,6 +8,11 @@ Each version's date is the date of its last commit.
 
 ## [Unreleased]
 
+## [12.2.4] - 2026-12-29
+
+### Fixed
+- Applying executable permissions is much faster, so the script no longer appears to hang at this step.
+
 ## [12.2.3] - 2026-12-29
 
 ### Security

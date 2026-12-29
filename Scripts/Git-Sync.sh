@@ -258,13 +258,16 @@ confirm_secrets || { echo "Commit cancelled."; read -r -s -p "Press [Enter] to c
 if [ -n "${Executable}" ]; then
 	echo "Applying executable permissions..."
 	read -r -a exec_patterns <<< "${Executable}"
-	for pattern in "${exec_patterns[@]}"; do
-		while IFS= read -r -d '' file; do
-			git check-ignore -q "${file}" && continue
-			chmod +x "${file}" 2>/dev/null
-			git update-index --chmod=+x "${file}" 2>/dev/null
-		done < <(find . -path ./.git -prune -o -type f -name "${pattern}" -print0)
-	done
+	exec_files=()
+	
+	# Only tracked, not yet executable files; ignored files are never in the index.
+	while IFS=$'\t' read -r -d '' info file; do
+		[[ "${info}" == 100644* ]] && exec_files+=("${file}")
+	done < <(git ls-files -s -z -- "${exec_patterns[@]/#/:(glob)**/}")
+	if [ "${#exec_patterns[@]}" -gt 0 ] && [ "${#exec_files[@]}" -gt 0 ]; then
+		printf '%s\0' "${exec_files[@]}" | xargs -0 chmod +x 2>/dev/null
+		printf '%s\0' "${exec_files[@]}" | xargs -0 git update-index --chmod=+x --
+	fi
 fi
 
 commit_flags=()
