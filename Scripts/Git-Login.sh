@@ -30,17 +30,16 @@ expand_path() {
 # Configs.
 if [ -f "${VARIABLES_FILE}" ]; then
 	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
-		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
-		clean_value="${value%$'\r'}"
-		export "${key}=${clean_value}"
+		value="${value%$'\r'}"
+		case "${key}" in
+			Git_Login_Version) ;;
+			*) continue ;;
+		esac
+		[[ "${value}" =~ ^[A-Za-z0-9._*?/[:space:]-]+$ ]] || continue
+		printf -v "${key}" '%s' "${value}"
 	done < "${VARIABLES_FILE}"
 else
 	echo "[WARNING]: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"
-fi
-
-if [ ! -f "${COMMANDS_FILE}" ]; then
-	echo "[ERROR]: File not found at '${COMMANDS_FILE}'!" && echo -e "Check if there is that file or follow the instruction in '${COMMANDS_FILE_NAME}.example'!\n"
-	read -r -s -p "Press [Enter] to continue..."; exit 1
 fi
 
 echo -e "Git-Login v${Git_Login_Version}\n"
@@ -60,7 +59,9 @@ while IFS='=' read -r key value || [[ -n "${key}" ]]; do
 	[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 	val="${value%$'\r'}"
 	case "${key}" in
-		GitName|GitEmail|KeyIs|GitGPGKeyID|SSHMode|SSHKeysPaths|SSHKeyType|SSHKeyComment|SSHAddToAgent|LoginGitHub|LoginGitLab|LoginBitbucket) export "${key}=${val}" ;;
+		GitName|GitEmail|KeyIs|GitGPGKeyID|SSHMode|SSHKeysPaths|SSHKeyType|SSHKeyComment|SSHAddToAgent|LoginGitHub|LoginGitLab|LoginBitbucket)
+			printf -v "${key}" '%s' "${val}"
+			;;
 	esac
 done < "${COMMANDS_FILE}"
 

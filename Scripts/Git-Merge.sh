@@ -68,9 +68,13 @@ prompt_and_create_tag() {
 # Configs.
 if [ -f "${VARIABLES_FILE}" ]; then
 	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
-		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
-		clean_value="${value%$'\r'}"
-		export "${key}=${clean_value}"
+		value="${value%$'\r'}"
+		case "${key}" in
+			Git_Merge_Version|Executable) ;;
+			*) continue ;;
+		esac
+		[[ "${value}" =~ ^[A-Za-z0-9._*?/[:space:]-]+$ ]] || continue
+		printf -v "${key}" '%s' "${value}"
 	done < "${VARIABLES_FILE}"
 else
 	echo "[WARNING]: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"
