@@ -117,15 +117,20 @@ if [ ! -d "${repo_dir}" ]; then
 fi
 
 # Find the cloned directory.
-repo_folder="${repo_link##*/}"
-repo_folder="${repo_folder%.git}"
+while [[ "${repo_link}" == */ || "${repo_link}" == */.git ]]; do repo_link="${repo_link%.git}"; repo_link="${repo_link%/}"; done
+[[ "${repo_link}" != *.git ]] && repo_link="${repo_link}.git"
+repo_folder="${repo_link%.git}"
+repo_folder="${repo_folder##*[/:\\]}"
+case "${repo_folder}" in
+	""|.|..) echo "[ERROR]: Invalid repository link."; read -r -s -p "Press [Enter] to continue..."; exit 1 ;;
+esac
 
 # Navigate to the main directory.
 cd "${repo_dir}" || { echo -e "\nDirectory not found!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 
 # Initialize and fork.
 echo "Cloning Git repository..."
-git clone "${repo_link}" || { echo -e "\nClone failed!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
+git clone -- "${repo_link}" "${repo_folder}" || { echo -e "\nClone failed!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 cd "${repo_folder}" || { echo -e "\nFailed to enter directory '${repo_folder}'!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 
 # Conditional logic based on choice.

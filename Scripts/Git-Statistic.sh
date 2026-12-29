@@ -50,7 +50,7 @@ process_repo() {
 	commits=$(git rev-list --count --author="${git_name}" HEAD 2>/dev/null); commits="${commits:-0}"
 	
 	# Calculate stats
-	stats=$(git log --author="${git_name}" --numstat --pretty=format: | awk '{add+=$1; del+=$2} END {print add+0, del+0}')
+	stats=$(git -c log.showSignature=false log --author="${git_name}" --numstat --pretty=format: | awk '{add+=$1; del+=$2} END {print add+0, del+0}')
 	add=$(echo "${stats}" | cut -d' ' -f1)
 	del=$(echo "${stats}" | cut -d' ' -f2)
 	

@@ -8,6 +8,17 @@ Each version's date is the date of its last commit.
 
 ## [Unreleased]
 
+## [12.2.3] - 2026-12-29
+
+### Security
+- `Git-Fork.sh` no longer deletes the parent directory's `.git` when the repository link ends with a slash.
+- `Git-LinkRepo.sh`, `Git-Merge.sh`, and `Git-Sync.sh` now ask before committing files that may contain secrets.
+- `Git-Statistic.sh` no longer lets a repository's config run a program through signature display.
+- `Git-LinkRepo.sh`, `Git-Merge.sh`, and `Git-Sync.sh` now reject an empty directory path.
+- `Git-Login.sh` no longer leaves a new `ssh-agent` running after it exits.
+- `Git-Bashrc.sh` now keeps the permissions and symlink of `.bashrc`.
+- `Git-Login.sh` now loads only known variables from its config.
+
 ## [12.2.2] - 2026-12-27
 
 ### Fixed

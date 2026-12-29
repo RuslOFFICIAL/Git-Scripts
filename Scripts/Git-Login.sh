@@ -59,7 +59,9 @@ done
 while IFS='=' read -r key value || [[ -n "${key}" ]]; do
 	[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 	val="${value%$'\r'}"
-	export "${key}=${val}"
+	case "${key}" in
+		GitName|GitEmail|KeyIs|GitGPGKeyID|SSHMode|SSHKeysPaths|SSHKeyType|SSHKeyComment|SSHAddToAgent|LoginGitHub|LoginGitLab|LoginBitbucket) export "${key}=${val}" ;;
+	esac
 done < "${COMMANDS_FILE}"
 
 # Login process.
@@ -191,8 +193,10 @@ case "${SSHMode,,}" in
 esac
 
 if [ "${#ready_ssh_keys[@]}" -gt 0 ] && is_enabled "${SSHAddToAgent:-1}"; then
-	if ! ssh-add -l >/dev/null 2>&1; then
+	agent_rc=0; ssh-add -l >/dev/null 2>&1 || agent_rc=$?
+	if [ "${agent_rc}" -eq 2 ]; then
 		eval "$(ssh-agent -s)" >/dev/null
+		trap 'ssh-agent -k >/dev/null' EXIT
 	fi
 	for key_path in "${ready_ssh_keys[@]}"; do
 		ssh-add "${key_path}" 2>/dev/null && echo "Added '${key_path}' to 'ssh-agent'."

@@ -7,6 +7,17 @@ VARIABLES_FILE_NAME="Variables.conf"
 VARIABLES_FILE="../Configs/${VARIABLES_FILE_NAME}"
 
 # Functions.
+confirm_secrets() {
+	local found answer
+	found=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=AMR | grep -Ei '(^|/)(\.env(\..*)?|id_(rsa|ed25519|ecdsa)|[^/]*\.(pem|key|p12|pfx)|[^/]*_Info\.conf)$')
+	[ -z "${found}" ] && return 0
+	echo -e "[WARNING]: These files may contain secrets:\n${found}"
+	read -r -e -p "Commit them anyway? (y/N): " answer
+	[[ "${answer,,}" == "y" ]] && return 0
+	git reset -q
+	return 1
+}
+
 prompt_and_create_tag() {
 	echo
 	read -r -e -p "Create a Git tag? (y/N): " create_tag
@@ -76,6 +87,7 @@ if [[ "${dir_path}" == [a-zA-Z]:\\* ]] || [[ "${dir_path}" == [a-zA-Z]:/* ]]; th
 	dir_path=$(cygpath -u "${dir_path}")
 fi
 
+[ -n "${dir_path}" ] || { echo "[ERROR]: Directory cannot be empty."; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 cd "${dir_path}" || { echo -e "\nDirectory not found!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 
 # Check if it is Git folder.
@@ -180,6 +192,7 @@ else
 		fi
 		
 		git add .
+		confirm_secrets || { echo "Commit cancelled."; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 		if [ -n "${Executable}" ]; then
 			echo "Applying executable permissions..."
 			read -r -a exec_patterns <<< "${Executable}"

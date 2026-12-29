@@ -9,6 +9,17 @@ COMMANDS_FILE_NAME="Git-Sync_Info.conf"
 COMMANDS_FILE="../Configs/${COMMANDS_FILE_NAME}"
 
 # Functions.
+confirm_secrets() {
+	local found answer
+	found=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=AMR | grep -Ei '(^|/)(\.env(\..*)?|id_(rsa|ed25519|ecdsa)|[^/]*\.(pem|key|p12|pfx)|[^/]*_Info\.conf)$')
+	[ -z "${found}" ] && return 0
+	echo -e "[WARNING]: These files may contain secrets:\n${found}"
+	read -r -e -p "Commit them anyway? (y/N): " answer
+	[[ "${answer,,}" == "y" ]] && return 0
+	git reset -q
+	return 1
+}
+
 pull_origin() {
 	local flag="--rebase"
 	[ "${upstream_merged:-0}" = 1 ] && flag="--rebase=merges"
@@ -178,6 +189,7 @@ if [[ "${target_dir}" == [a-zA-Z]:\\* ]] || [[ "${target_dir}" == [a-zA-Z]:/* ]]
 	target_dir=$(cygpath -u "${target_dir}")
 fi
 
+[ -n "${target_dir}" ] || { echo "[ERROR]: Project path is empty."; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 cd "${target_dir}" || { echo -e "\nDirectory not found!\n"; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 
 # Ensure .git suffix is present for links if missing.
@@ -242,6 +254,7 @@ fi
 # Adding files and commit. Applying executable permissions.
 echo "Adding all local files..."
 git add .
+confirm_secrets || { echo "Commit cancelled."; read -r -s -p "Press [Enter] to continue..."; exit 1; }
 if [ -n "${Executable}" ]; then
 	echo "Applying executable permissions..."
 	read -r -a exec_patterns <<< "${Executable}"

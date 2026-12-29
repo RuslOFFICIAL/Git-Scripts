@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 [ -n "${BASH_VERSION}" ] && set +H
 cd "$(dirname "${0}")" || exit
+umask 077
 
 # Variables.
 VARIABLES_FILE_NAME="Variables.conf"
@@ -118,7 +119,7 @@ while IFS= read -r raw_line || [[ -n "${raw_line}" ]]; do
 					!skip
 				' "${BASHRC}" > "${BASHRC}.tmp"
 				echo "${current_block}" >> "${BASHRC}.tmp"
-				mv "${BASHRC}.tmp" "${BASHRC}"
+				cat "${BASHRC}.tmp" > "${BASHRC}" && rm -f "${BASHRC}.tmp"
 				echo "Success!"
 			else
 				echo "Function \"${func_name}\" is already up to date."
@@ -142,7 +143,7 @@ while IFS= read -r raw_line || [[ -n "${raw_line}" ]]; do
 			echo -n "Updating \"${alias_check}\"..."
 			grep -v "^${alias_check}" "${BASHRC}" > "${BASHRC}.tmp"
 			echo "${line}" >> "${BASHRC}.tmp"
-			mv "${BASHRC}.tmp" "${BASHRC}"
+			cat "${BASHRC}.tmp" > "${BASHRC}" && rm -f "${BASHRC}.tmp"
 			echo " Success!"
 		else
 			echo "Alias \"${alias_check}\" is already up to date."
